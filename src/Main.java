@@ -18,8 +18,8 @@ public class Main {
         
         
         Properties connConfig = new Properties();
-        connConfig.setProperty("user", "käyttäjä");
-        connConfig.setProperty("password", "salasana");
+        connConfig.setProperty("user", "root");
+        connConfig.setProperty("password", "T13t0k4!?t4");
 
 
         
@@ -37,7 +37,7 @@ Päätoiminto 2: Tuotehallinta
 		Toiminto 3: Tulosta tuotteet
 		
 Päätoiminto 3: Seuranta
-		Toiminto 1: Selaa kuitteja
+		Toiminto 1: Tulosta kaikki kuitit
 		Toiminto 2: Etsi kuitti
 
 		
@@ -147,7 +147,7 @@ Päätoiminto 4: Poistu ohjelmasta
         while (toiminto != 3){
 
 
-            System.out.println("Toiminto 1: Selaa kuitteja\nToiminto 2: Etsi kuitti\nToiminto 3: Poistu ostoseurannasta\n");
+            System.out.println("Toiminto 1: Tulosta kaikki kuitit\nToiminto 2: Etsi kuitti\nToiminto 3: Poistu ostoseurannasta\n");
                                
 			toiminto = lukija.nextInt();
 			lukija.nextLine();
@@ -159,10 +159,19 @@ Päätoiminto 4: Poistu ohjelmasta
     			
     	        try (Connection conn = DriverManager.getConnection("jdbc:mariadb://127.0.0.1:3306/pankki_kauppa", connConfig)) {
     	            try (Statement stmt = conn.createStatement()) {
-    	                try (ResultSet kuittitiedot = stmt.executeQuery("SELECT * FROM kuitti")) {
+    	                try (ResultSet kuittitiedot = stmt.executeQuery("SELECT * FROM kuitti\r\n" + //
+																				"INNER JOIN ostettu_tuote ON kuitti.kuittitunnus = ostettu_tuote.kuittitunnus\r\n" + //
+																				"INNER JOIN tuote ON tuote.tuotetunniste = ostettu_tuote.tuotetunnus");) {
+
+							int aikaisempi = 1;
+							System.out.println("kuittitunnus - ostoaika - tuote - kokonaishinta");
     	                    while (kuittitiedot.next()) {
     	                    	
-    	                    	System.out.println(kuittitiedot.getInt("kuittitunnus")+ " " +kuittitiedot.getTimestamp("osto_aika")+ " " +kuittitiedot.getDouble("kokonaishinta")+ "€");
+    	                    	System.out.println(kuittitiedot.getInt("kuittitunnus")+ " - " +kuittitiedot.getTimestamp("osto_aika")+ " - " +kuittitiedot.getString("tuotenimi")+  " - " +kuittitiedot.getDouble("kokonaishinta")+ "€");
+								if(kuittitiedot.getInt("kuittitunnus") == aikaisempi){
+									System.out.println();
+								}
+								aikaisempi = kuittitiedot.getInt("kuittitunnus");
     	                    }
     	                }
     	            }
@@ -191,9 +200,9 @@ Päätoiminto 4: Poistu ohjelmasta
 																				"WHERE kuitti.kuittitunnus = ?;");
 		    		            	stmt.setInt(1, kuittitunnus);
 		    		            	ResultSet kuittitiedot = stmt.executeQuery();
-
+								System.out.println("kuittitunnus - ostoaika - tuote - kokonaishinta");
 								while (kuittitiedot.next()) {
-    	                    	System.out.println(kuittitiedot.getInt("kuittitunnus")+ " " +kuittitiedot.getTimestamp("osto_aika")+ " " +kuittitiedot.getDouble("kokonaishinta")+ "€");
+    	                    	System.out.println(kuittitiedot.getInt("kuittitunnus")+ " - " +kuittitiedot.getTimestamp("osto_aika")+ " - " +kuittitiedot.getString("tuotenimi")+  " - " +kuittitiedot.getDouble("kokonaishinta")+ "€");
     	                    }
 
 		    		                    
