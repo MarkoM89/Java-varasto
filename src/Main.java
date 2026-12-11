@@ -18,8 +18,8 @@ public class Main {
         
         
         Properties connConfig = new Properties();
-        connConfig.setProperty("user", "root");
-        connConfig.setProperty("password", "T13t0k4!?t4");
+        connConfig.setProperty("user", "käyttäjä");
+        connConfig.setProperty("password", "salasana");
 
 
         
@@ -166,12 +166,15 @@ Päätoiminto 4: Poistu ohjelmasta
 							int aikaisempi = 1;
 							System.out.println("kuittitunnus - ostoaika - tuote - kokonaishinta");
     	                    while (kuittitiedot.next()) {
-    	                    	
-    	                    	System.out.println(kuittitiedot.getInt("kuittitunnus")+ " - " +kuittitiedot.getTimestamp("osto_aika")+ " - " +kuittitiedot.getString("tuotenimi")+  " - " +kuittitiedot.getDouble("kokonaishinta")+ "€");
-								if(kuittitiedot.getInt("kuittitunnus") == aikaisempi){
+
+									if(kuittitiedot.getInt("kuittitunnus") != aikaisempi){
 									System.out.println();
 								}
+
+    	                    	System.out.println(kuittitiedot.getInt("kuittitunnus")+ " - " +kuittitiedot.getTimestamp("osto_aika")+ " - " +kuittitiedot.getString("tuotenimi")+  " - " +kuittitiedot.getDouble("kokonaishinta")+ "€");
+
 								aikaisempi = kuittitiedot.getInt("kuittitunnus");
+								
     	                    }
     	                }
     	            }
